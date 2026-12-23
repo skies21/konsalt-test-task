@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122a24">
+  <title>EXPIM — управленческая аналитика</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#overview">К аналитике</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="EXPIM, обзор">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>EXPIM<small>Операционная система</small></span>
+      </a>
+      <nav aria-label="Разделы аналитики">
+        <p class="nav-caption">Аналитика</p>
+        <a class="nav-link" href="#overview" aria-current="location"><span class="nav-icon grid-icon" aria-hidden="true"></span>Обзор</a>
+        <a class="nav-link" href="#products"><span class="nav-icon box-icon" aria-hidden="true"></span>Товары</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-link" id="methodology" type="button"><span class="nav-icon info-icon" aria-hidden="true">i</span>Методика расчёта</button>
+        <div class="demo"><i aria-hidden="true"></i>Демонстрационные данные</div>
+      </div>
+    </aside>
+    <main>
+      <div class="topbar"><span>Аналитика <span class="crumb" aria-hidden="true">/</span> Маркетплейсы</span><span class="source"><i aria-hidden="true"></i><span class="source-desktop">Ozon и Wildberries</span><span class="source-compact">Демоданные</span></span></div>
+      <div class="workspace" id="overview">
+        <header class="page-head">
+          <div>
+            <h1>Прибыльность продаж</h1>
+            <p>Выручка, расходы и вклад каждого товара в прибыль.</p>
+          </div>
+          <button class="button export" id="export" type="button"><span aria-hidden="true">↓</span> Экспорт CSV</button>
+        </header>
+        <section class="filter-panel" aria-label="Фильтры отчёта">
+          <div class="filter-group">
+            <label for="market">Маркетплейс</label>
+            <select id="market">
+              <option value="all">Все площадки</option>
+              <option value="ozon">Ozon</option>
+              <option value="wb">Wildberries</option>
+            </select>
+          </div>
+          <form id="period-form" class="period-form">
+            <div class="filter-group"><label for="from">Начало периода</label><input id="from" type="date" required></div>
+            <div class="filter-group"><label for="to">Конец периода</label><input id="to" type="date" required></div>
+            <button type="submit" class="button primary">Применить</button>
+          </form>
+          <p id="filter-note" class="filter-note" aria-live="polite"></p>
+        </section>
+        <section aria-label="Ключевые показатели" class="metrics" id="metrics"></section>
+        <div class="analysis-grid">
+          <section class="card trend-card" aria-labelledby="trend-title">
+            <div class="card-header">
+              <div><h2 id="trend-title">Динамика продаж</h2><p>Показатели по дням, ₽</p></div>
+              <div class="segmented" aria-label="Показатель графика">
+                <button type="button" aria-pressed="true" data-metric="revenue">Выручка</button>
+                <button type="button" aria-pressed="false" data-metric="profit">Прибыль</button>
+              </div>
+            </div>
+            <div class="chart" id="chart">
+              <canvas id="trend" tabindex="0" aria-label="График по дням. Стрелки влево и вправо выбирают день." aria-describedby="chart-summary"></canvas>
+              <output class="chart-tooltip" id="chart-tooltip" hidden></output>
+            </div>
+            <p class="sr-only" id="chart-summary"></p>
+            <p class="sr-only" id="chart-live" aria-live="polite"></p>
+          </section>
+          <section class="card insight-card" aria-labelledby="risk-title">
+            <div class="card-header"><div><h2 id="risk-title">Убыточные товары</h2><p id="risk-description"></p></div></div>
+            <div class="risk-list" id="risks"></div>
+            <button id="risk-filter" class="text-button" type="button">Показать убыточные в таблице <span aria-hidden="true">↗</span></button>
+          </section>
+        </div>
+        <section class="card products" id="products" aria-labelledby="product-title">
+          <div class="card-header product-header">
+            <div><h2 id="product-title">Экономика товаров</h2><p>Нажмите на товар, чтобы посмотреть расходы по площадкам.</p></div>
+            <div class="product-filters">
+              <label class="sr-only" for="search">Поиск товара</label>
+              <input id="search" type="search" placeholder="Название или SKU">
+              <label class="sr-only" for="profit-filter">Фильтр по прибыли</label>
+              <select id="profit-filter"><option value="all">Все товары</option><option value="loss">Убыточные</option><option value="gain">Прибыльные</option></select>
+            </div>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица экономики товаров">
+            <table>
+              <thead><tr>
+                <th scope="col" data-sort="name"><button type="button">Товар</button></th>
+                <th scope="col" data-sort="units"><button type="button">Шт. нетто</button></th>
+                <th scope="col" data-sort="revenue"><button type="button">Выручка</button></th>
+                <th scope="col" data-sort="profit"><button type="button">Прибыль</button></th>
+                <th scope="col" data-sort="margin"><button type="button">Маржа</button></th>
+              </tr></thead>
+              <tbody id="product-rows"></tbody>
+            </table>
+          </div>
+          <footer class="table-footer" id="table-count" aria-live="polite"></footer>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-head"><div><p class="eyebrow" id="detail-sku"></p><h2 id="detail-title"></h2><p id="detail-period"></p></div><form method="dialog"><button class="close" type="submit" aria-label="Закрыть" autofocus>×</button></form></div>
+    <div id="detail-body" class="detail-body"></div>
+  </dialog>
+  <dialog id="method-dialog" aria-labelledby="method-title">
+    <div class="dialog-head"><div><h2 id="method-title">Методика расчёта</h2><p>Управленческие показатели по продажам</p></div><form method="dialog"><button class="close" type="submit" aria-label="Закрыть" autofocus>×</button></form></div>
+    <div class="method-body">
+      <dl>
+        <dt>Выручка</dt><dd>Продажи до возвратов минус сумма возвратов покупателям.</dd>
+        <dt>Маржинальная прибыль</dt><dd>Выручка минус себестоимость, комиссии маркетплейсов, прямая и обратная логистика и реклама. Налоги и общехозяйственные расходы за рамками расчёта.</dd>
+        <dt>Маржа</dt><dd>Маржинальная прибыль, делённая на выручку. При нулевой или отрицательной выручке показывается прочерк.</dd>
+        <dt>Единицы нетто</dt><dd>Количество проданных товаров минус количество возвращённых.</dd>
+        <dt>Сравнение</dt><dd>Сразу предшествующий период той же длины. Маржа сравнивается в процентных пунктах. Если данных за весь предыдущий период нет, изменение скрыто.</dd>
+      </dl>
+    </div>
+  </dialog>
+  <noscript>Для расчёта и отображения аналитики включите JavaScript.</noscript>
+</body>
+</html>
